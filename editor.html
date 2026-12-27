@@ -329,7 +329,7 @@
         }
         const chunks = text.split(/(?=\b(?:Câu|Bài)\s*\d+[:.)])/i).map(s => s.trim()).filter(s => s.length > 20);
         for (const listToImport = chunks; 
-        for (const chunk of listToImport) {
+      (const chunk of listToImport) {
           const parsed = splitQuestionAndOptions(chunk);
           addQuestion({
             id: 'q-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
