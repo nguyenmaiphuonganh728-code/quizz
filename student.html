@@ -3,94 +3,318 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Phòng Thi Theo Folder</title>
+  <title>Phòng thi Vi mô - Kinh tế học</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    :root { --primary: #1d4ed8; --bg: #f8fafc; --card: #fff; --border: #cbd5e1; }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: var(--bg); color: #0f172a; }
-    header {
-      background: var(--primary); color: #fff; padding: 16px 24px;
-      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+    :root {
+      --primary: #0f5f4e;
+      --primary-hover: #0a473a;
+      --primary-light: #e6f2ef;
+      --bg: #f4f6f8;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --warn: #d97706;
+      --warn-bg: #fef3c7;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --success: #16a34a;
+      --success-bg: #dcfce7;
     }
-    .container { max-width: 980px; margin: 24px auto; padding: 0 16px; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 16px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; margin-top: 12px; }
-    .tile {
-      border: 1px solid var(--border); border-radius: 12px; padding: 16px; background: #fff;
-      cursor: pointer; display: flex; flex-direction: column; gap: 6px;
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+    /* Top Header */
+    .topbar {
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 20;
     }
-    .tile.active { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(29,78,216,.15); }
-    button { padding: 9px 14px; border-radius: 8px; border: 0; background: var(--primary); color: #fff; font-weight: 600; cursor: pointer; }
-    button.secondary { background: #475569; }
-    .opt-btn { display: block; width: 100%; text-align: left; margin-top: 8px; background: #fff; color: #0f172a; border: 1px solid var(--border); }
-    .opt-btn.correct { background: #dcfce7; border-color: #16a34a; }
-    .opt-btn.wrong { background: #fee2e2; border-color: #dc2626; }
-    .muted { color: #64748b; font-size: 13px; }
-    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .brand { display: flex; align-items: center; gap: 12px; cursor: pointer; }
+    .brand-logo {
+      width: 38px; height: 38px; border-radius: 10px;
+      background: var(--primary); color: #fff;
+      display: grid; place-items: center;
+      font-size: 20px; font-weight: 800;
+    }
+    .brand-text strong { display: block; font-size: 16px; color: var(--text); line-height: 1.2; }
+    .brand-text span { font-size: 12px; color: var(--muted); }
+    .topbar-right { display: flex; align-items: center; gap: 10px; }
+    .timer-pill {
+      background: var(--primary-light); color: var(--primary);
+      border: 1px solid #b6dbd3; border-radius: 10px;
+      padding: 6px 14px; font-weight: 800; font-size: 16px; letter-spacing: 0.5px;
+    }
+    .status-dot { font-size: 12px; color: var(--muted); }
+
+    /* Container */
+    .container { max-width: 1080px; margin: 28px auto; padding: 0 20px 60px; }
+    .hero-title { font-size: 38px; font-weight: 800; font-style: italic; margin: 0 0 8px; color: #0f172a; }
+    .hero-sub { font-size: 15px; color: var(--muted); margin: 0 0 24px; }
+
+    /* Buttons */
+    .btn {
+      padding: 10px 18px; border-radius: 10px; border: 0;
+      font-weight: 600; font-size: 14px; cursor: pointer; transition: 0.15s;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
+    .btn-outline:hover { background: #f8fafc; }
+    .btn-muted { background: #cbd5e1; color: #fff; cursor: not-allowed; }
+    .btn-full { width: 100%; }
+
+    /* Cards & Grids */
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 22px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+    }
+    .review-banner {
+      display: flex; justify-content: space-between; align-items: center; gap: 16px;
+      margin-bottom: 22px; flex-wrap: wrap;
+      border-left: 5px solid var(--primary);
+    }
+    .review-banner h3 { margin: 0 0 6px; font-size: 17px; color: var(--primary); }
+    .review-banner p { margin: 0 0 10px; font-size: 13.5px; color: var(--muted); }
+    .pill-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .pill {
+      display: inline-block; padding: 4px 10px; border-radius: 999px;
+      background: #f1f5f9; color: #334155; font-size: 12px; font-weight: 600;
+    }
+    .pill.green { background: var(--primary-light); color: var(--primary); }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px; }
+    .exam-card {
+      background: #fff; border: 1px solid var(--border); border-radius: 16px;
+      padding: 22px; display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
+      transition: 0.15s; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+    }
+    .exam-card:hover { border-color: var(--primary); transform: translateY(-2px); }
+    .exam-card h3 { margin: 0; font-size: 22px; font-weight: 800; }
+    .exam-meta { font-size: 13.5px; color: var(--muted); }
+
+    /* Mode Selector Bar */
+    .mode-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      flex-wrap: wrap; margin-bottom: 18px;
+      background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 12px 16px;
+    }
+    .mode-bar select {
+      padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border);
+      font-size: 14px; font-weight: 500; color: var(--text);
+    }
+
+    /* Quiz Layout (2 Columns like screenshot) */
+    .quiz-layout { display: grid; grid-template-columns: 1fr 310px; gap: 20px; align-items: start; }
+    @media (max-width: 860px) { .quiz-layout { grid-template-columns: 1fr; } }
+
+    .q-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 16px; }
+    .q-label { font-size: 13px; color: var(--muted); font-weight: 600; margin-bottom: 4px; }
+    .q-num { font-size: 20px; font-weight: 800; }
+    .q-text { font-size: 17px; font-weight: 600; line-height: 1.5; margin-bottom: 20px; }
+
+    .star-btn {
+      padding: 7px 14px; border-radius: 10px; border: 1px solid var(--border);
+      background: #fff; font-size: 13px; font-weight: 600; cursor: pointer; color: #334155;
+    }
+    .star-btn.active { background: var(--warn-bg); border-color: var(--warn); color: #92400e; }
+
+    .opt-list { display: flex; flex-direction: column; gap: 10px; }
+    .opt-card {
+      display: flex; align-items: flex-start; gap: 12px;
+      width: 100%; text-align: left; padding: 14px 16px;
+      border-radius: 12px; border: 1.5px solid var(--border);
+      background: #fff; color: var(--text); cursor: pointer;
+      font-size: 15px; line-height: 1.45; transition: 0.15s;
+    }
+    .opt-card:hover { border-color: var(--primary); background: #f8fafc; }
+    .opt-card.selected { border-color: var(--primary); background: var(--primary-light); }
+    .opt-card.correct { border-color: var(--success); background: var(--success-bg); }
+    .opt-card.wrong { border-color: var(--danger); background: var(--danger-bg); }
+    .opt-badge {
+      min-width: 28px; height: 28px; border-radius: 8px;
+      background: #f1f5f9; color: #334155; font-weight: 700; font-size: 13px;
+      display: grid; place-items: center;
+    }
+    .opt-card.selected .opt-badge { background: var(--primary); color: #fff; }
+    .opt-card.correct .opt-badge { background: var(--success); color: #fff; }
+    .opt-card.wrong .opt-badge { background: var(--danger); color: #fff; }
+
+    .explain-box {
+      margin-top: 16px; padding: 14px; border-radius: 10px;
+      background: #f1f5f9; font-size: 14px; line-height: 1.5; color: #1e293b;
+    }
+    .q-footer {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--border);
+    }
+
+    /* Progress Grid (Right Sidebar) */
+    .progress-title { font-size: 17px; font-weight: 800; margin: 0 0 4px; }
+    .progress-sub { font-size: 13px; color: var(--muted); margin-bottom: 14px; }
+    .num-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 18px; }
+    .num-btn {
+      height: 38px; border-radius: 8px; border: 1px solid var(--border);
+      background: #fff; color: var(--text); font-weight: 600; font-size: 13px; cursor: pointer;
+    }
+    .num-btn.current { border: 2px solid var(--primary); color: var(--primary); font-weight: 800; }
+    .num-btn.answered { background: var(--primary-light); border-color: #99cfc2; color: var(--primary); }
+    .num-btn.starred { box-shadow: inset 0 -3px 0 var(--warn); }
+    .num-btn.res-correct { background: var(--success-bg); border-color: var(--success); color: #166534; }
+    .num-btn.res-wrong { background: var(--danger-bg); border-color: var(--danger); color: #991b1b; }
+
+    .rules-box { margin-top: 26px; font-size: 14px; color: var(--muted); line-height: 1.6; }
+    .rules-box strong { color: var(--text); }
   </style>
 </head>
 <body>
-  <header>
-    <div>
-      <div style="font-size:20px;font-weight:800;" id="headerTitle">Phòng Thi Trắc Nghiệm</div>
-      <div style="font-size:13px;color:#dbeafe;" id="liveStatus">Đang đồng bộ...</div>
+
+  <!-- Header -->
+  <header class="topbar">
+    <div class="brand" onclick="goHome()">
+      <div class="brand-logo">Σ</div>
+      <div class="brand-text">
+        <strong id="headerTitle">Phòng thi Vi mô</strong>
+        <span id="headerSub">Kinh tế học</span>
+      </div>
     </div>
-    <button class="secondary" onclick="loadCloudBank()">Tải lại</button>
+    <div class="topbar-right">
+      <span class="status-dot" id="liveStatus">Đang đồng bộ...</span>
+      <div class="timer-pill" id="timerBox" style="display:none;">60:00</div>
+      <button class="btn btn-outline" id="reloadBtn" onclick="loadCloudBank()" style="padding:6px 12px;font-size:13px;">Tải lại</button>
+    </div>
   </header>
 
-  <div class="container">
-    <div class="card" id="foldersView">
-      <h2 style="margin:0 0 4px;">Chọn Folder</h2>
-      <div class="muted">Nhấn vào folder (ví dụ: Lâm Mạnh Hà) để xem các đề bên trong.</div>
-      <div class="grid" id="folderGrid"></div>
-    </div>
+  <main class="container">
+    <!-- VIEW 1: CHỌN FOLDER -->
+    <section id="foldersView">
+      <h1 class="hero-title">Chọn bộ đề thi</h1>
+      <p class="hero-sub">Chọn thư mục giảng viên hoặc môn học bên dưới để bắt đầu luyện tập.</p>
+      <div class="grid-3" id="folderGrid"></div>
+    </section>
 
-    <div class="card" id="examsView" style="display:none;">
-      <div class="row" style="justify-content:space-between;">
-        <h2 style="margin:0;" id="currentFolderTitle">Folder</h2>
-        <button class="secondary" onclick="backToFolders()">← Đổi folder</button>
+    <!-- VIEW 2: DANH SÁCH ĐỀ TRONG FOLDER -->
+    <section id="examsView" style="display:none;">
+      <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px;margin-bottom:18px;">
+        <div>
+          <h1 class="hero-title" id="folderHeroTitle" style="margin-bottom:6px;">Kinh tế vi mô</h1>
+          <p class="hero-sub" style="margin:0;">Chọn đề thi và luyện tập như thi thật. Chỉ xem kết quả sau khi nộp bài (nếu chọn Thi mô phỏng).</p>
+        </div>
+        <button class="btn btn-outline" onclick="backToFolders()">← Đổi thư mục</button>
       </div>
-      <div class="grid" id="examGrid"></div>
-      <div class="row" style="margin-top:18px;">
-        <select id="modeSelect" style="padding:9px 12px;border-radius:8px;border:1px solid var(--border);">
-          <option value="simulation">Thi mô phỏng</option>
-          <option value="study">Vừa học vừa ôn</option>
+
+      <!-- Review Starred & Wrong Banner -->
+      <div class="card review-banner">
+        <div>
+          <h3>★ Đề tổng hợp câu sai & đánh dấu sao</h3>
+          <p>Gộp câu sai, bỏ trống và câu đánh dấu từ mọi đề đã làm; câu trùng chỉ xuất hiện một lần.</p>
+          <div class="pill-row">
+            <span class="pill green" id="statTotalReview">0 câu</span>
+            <span class="pill" id="statWrong">0 sai / trống</span>
+            <span class="pill" id="statStarred">0 đánh dấu sao</span>
+          </div>
+        </div>
+        <button class="btn btn-primary" id="btnStartReview" onclick="startReviewExam()">Làm lại tất cả</button>
+      </div>
+
+      <!-- Mode Picker -->
+      <div class="mode-bar">
+        <span style="font-size:14px;font-weight:600;">Chế độ làm bài:</span>
+        <select id="modeSelect">
+          <option value="simulation">Thi mô phỏng (hết giờ / nộp bài mới chấm & hiện giải thích)</option>
+          <option value="study">Vừa học vừa ôn (hiện đúng/sai & giải thích ngay)</option>
         </select>
-        <button onclick="startExam()">Bắt đầu làm bài</button>
       </div>
-    </div>
 
-    <div class="card" id="quizView" style="display:none;">
-      <div class="row" style="justify-content:space-between;">
-        <strong id="activeExamTitle">Đề 1</strong>
-        <strong id="timerBox">00:00</strong>
+      <!-- Exam Cards Grid -->
+      <div class="grid-3" id="examGrid"></div>
+
+      <div class="card rules-box">
+        <strong>Quy định bài thi</strong><br/>
+        • Có thể bấm nút <strong>☆ Đánh dấu</strong> ở mỗi câu hỏi để xem lại ở bảng <em>Tiến độ bài thi</em> bên phải.<br/>
+        • Sau khi nộp bài, các câu làm sai hoặc bỏ trống sẽ tự động được lưu vào mục <strong>Đề tổng hợp câu sai & đánh dấu sao</strong> trên trình duyệt của bạn.
       </div>
-      <div id="questionsContainer" style="margin-top:12px;"></div>
-      <div class="row" style="margin-top:18px;">
-        <button onclick="submitExam()">Nộp bài</button>
-        <button class="secondary" onclick="backToExams()">Quay lại danh sách đề</button>
+    </section>
+
+    <!-- VIEW 3: PHÒNG LÀM BÀI (2 CỘT) -->
+    <section id="quizView" style="display:none;">
+      <div class="quiz-layout">
+        <!-- Left Column: Question Card -->
+        <div class="card">
+          <div class="q-header">
+            <div>
+              <div class="q-label" id="activeExamLabel">Đề 1</div>
+              <div class="q-num" id="qCounter">Câu 1 / 50</div>
+            </div>
+            <button class="star-btn" id="starBtn" onclick="toggleStarCurrent()">☆ Đánh dấu</button>
+          </div>
+
+          <div class="q-text" id="qText">Đang tải câu hỏi...</div>
+          <div class="opt-list" id="optList"></div>
+          <div class="explain-box" id="explainBox" style="display:none;"></div>
+
+          <div class="q-footer">
+            <button class="btn btn-outline" id="prevBtn" onclick="prevQuestion()">Câu trước</button>
+            <div style="display:flex;gap:8px;">
+              <button class="btn btn-primary" id="nextBtn" onclick="nextQuestion()">Câu tiếp theo</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Progress & Submit -->
+        <aside class="card">
+          <div class="progress-title">Tiến độ bài thi</div>
+          <div class="progress-sub" id="progressSub">0/50 đã trả lời</div>
+          <div class="num-grid" id="numGrid"></div>
+          <button class="btn btn-primary btn-full" id="submitBtn" onclick="submitExam()">Nộp bài</button>
+          <button class="btn btn-outline btn-full" style="margin-top:8px;" onclick="backToExams()">Quay lại danh sách đề</button>
+          <div id="resultSummary" style="margin-top:14px;"></div>
+        </aside>
       </div>
-      <div id="resultBox" style="margin-top:14px;"></div>
-    </div>
-  </div>
+    </section>
+  </main>
 
   <script>
-    const SUPABASE_URL = 'https://noqdmjtlzyusmigmormo.supabase.co';
+    const SUPABASE_URL = 'https://noqdmjtltzyusmigmormo.supabase.co';
     const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_Ibjfjty2jKi7IW5HAjhERg_UQisq7qb';
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
+    const STAR_STORAGE_KEY = 'LMH_STARRED_Q_V1';
+    const WRONG_STORAGE_KEY = 'LMH_WRONG_Q_V1';
+
     let folders = [];
     let selectedFolderId = null;
-    let selectedExamId = null;
+    let activeExamTitle = '';
     let activeQuestions = [];
+    let currentQIdx = 0;
     let userAnswers = {};
+    let currentMode = 'simulation';
+    let isSubmitted = false;
     let timerInterval = null;
     let remainingSec = 0;
-    let currentMode = 'simulation';
+
+    function getSavedSet(key) {
+      try { return new Set(JSON.parse(localStorage.getItem(key) || '[]')); }
+      catch { return new Set(); }
+    }
+    function saveSet(key, setObj) {
+      localStorage.setItem(key, JSON.stringify([...setObj]));
+    }
+    function getQKey(q) {
+      return q.id || (q.text || '').slice(0, 60);
+    }
 
     async function loadCloudBank() {
-      document.getElementById('liveStatus').textContent = 'Đang tải folder & đề...';
+      document.getElementById('liveStatus').textContent = 'Đang đồng bộ...';
       const { data, error } = await sb.from('quiz_banks').select('instructor, exams').eq('id', 'main').single();
       if (error || !data) {
         document.getElementById('liveStatus').textContent = 'Chưa tải được dữ liệu';
@@ -103,7 +327,7 @@
       } else {
         folders = [];
       }
-      document.getElementById('liveStatus').textContent = 'Đã đồng bộ trực tiếp với Editor';
+      document.getElementById('liveStatus').textContent = 'Đã đồng bộ trực tiếp';
       renderFolders();
       if (selectedFolderId && document.getElementById('examsView').style.display !== 'none') {
         renderExams();
@@ -113,13 +337,18 @@
     function renderFolders() {
       const wrap = document.getElementById('folderGrid');
       if (!folders.length) {
-        wrap.innerHTML = '<div class="muted">Chưa có folder nào.</div>';
+        wrap.innerHTML = '<div class="card">Chưa có thư mục đề nào. Hãy thêm đề bên trang Editor.</div>';
         return;
       }
       wrap.innerHTML = folders.map(f => `
-        <div class="tile" onclick="openFolder('${f.id}')">
-          <strong style="font-size:16px;">📁 ${f.name}</strong>
-          <span class="muted">${(f.exams || []).length} đề thi</span>
+        <div class="exam-card" style="cursor:pointer;" onclick="openFolder('${f.id}')">
+          <div>
+            <h3>${f.name}</h3>
+            <div class="exam-meta" style="margin-top:8px;">
+              <span class="pill green">${(f.exams || []).length} đề thi</span>
+            </div>
+          </div>
+          <button class="btn btn-primary btn-full">Mở thư mục</button>
         </div>
       `).join('');
     }
@@ -128,12 +357,12 @@
       selectedFolderId = folderId;
       const folder = folders.find(f => f.id === folderId);
       if (!folder) return;
-      selectedExamId = folder.exams?.[0]?.id || null;
       document.getElementById('headerTitle').textContent = folder.name;
-      document.getElementById('currentFolderTitle').textContent = `📁 ${folder.name}`;
+      document.getElementById('folderHeroTitle').textContent = folder.name;
       document.getElementById('foldersView').style.display = 'none';
       document.getElementById('examsView').style.display = 'block';
       document.getElementById('quizView').style.display = 'none';
+      document.getElementById('timerBox').style.display = 'none';
       renderExams();
     }
 
@@ -141,24 +370,46 @@
       const folder = folders.find(f => f.id === selectedFolderId);
       if (!folder) return;
       const exams = folder.exams || [];
-      document.getElementById('examGrid').innerHTML = exams.map(ex => `
-        <div class="tile ${ex.id === selectedExamId ? 'active' : ''}" onclick="selectedExamId='${ex.id}'; renderExams();">
-          <strong>${ex.title}</strong>
-          <span class="muted">${(ex.questions || []).length} câu · ${ex.durationMin || 30} phút</span>
-        </div>
-      `).join('');
-    }
 
-    function backToFolders() {
-      document.getElementById('headerTitle').textContent = 'Phòng Thi Trắc Nghiệm';
-      document.getElementById('examsView').style.display = 'none';
-      document.getElementById('foldersView').style.display = 'block';
-    }
+      // Update review banner counts
+      const wrongSet = getSavedSet(WRONG_STORAGE_KEY);
+      const starSet = getSavedSet(STAR_STORAGE_KEY);
+      const allQs = exams.flatMap(e => e.questions || []);
+      const uniqueReview = new Map();
+      allQs.forEach(q => {
+        const k = getQKey(q);
+        if (wrongSet.has(k) || starSet.has(k)) uniqueReview.set(k, q);
+      });
+      document.getElementById('statTotalReview').textContent = `${uniqueReview.size} câu`;
+      document.getElementById('statWrong').textContent = `${wrongSet.size} sai / trống`;
+      document.getElementById('statStarred').textContent = `${starSet.size} đánh dấu sao`;
 
-    function backToExams() {
-      clearInterval(timerInterval);
-      document.getElementById('quizView').style.display = 'none';
-      document.getElementById('examsView').style.display = 'block';
+      const revBtn = document.getElementById('btnStartReview');
+      if (uniqueReview.size === 0) {
+        revBtn.className = 'btn btn-muted';
+        revBtn.disabled = true;
+      } else {
+        revBtn.className = 'btn btn-primary';
+        revBtn.disabled = false;
+      }
+
+      document.getElementById('examGrid').innerHTML = exams.map(ex => {
+        const qCount = (ex.questions || []).length;
+        const dur = ex.durationMin || 60;
+        return `
+          <div class="exam-card">
+            <div>
+              <h3>${ex.title}</h3>
+              <div class="pill-row" style="margin:12px 0;">
+                <span class="pill green">${ex.questionCount || qCount} câu</span>
+                <span class="pill">${dur} phút</span>
+              </div>
+              <div class="exam-meta">${qCount} câu từ ngân hàng đề gốc</div>
+            </div>
+            <button class="btn btn-primary btn-full" onclick="startExam('${ex.id}')">Bắt đầu thi</button>
+          </div>
+        `;
+      }).join('');
     }
 
     function shuffleArr(arr) {
@@ -170,60 +421,210 @@
       return copy;
     }
 
-    function startExam() {
+    function startExam(examId) {
       const folder = folders.find(f => f.id === selectedFolderId);
-      const exam = folder?.exams?.find(e => e.id === selectedExamId);
-      if (!exam || !exam.questions?.length) return alert('Đề này chưa có câu hỏi.');
+      const exam = folder?.exams?.find(e => e.id === examId);
+      if (!exam || !exam.questions?.length) return alert('Đề này chưa có câu hỏi nào.');
+
       currentMode = document.getElementById('modeSelect').value;
       const pool = exam.shuffle ? shuffleArr(exam.questions) : [...exam.questions];
       activeQuestions = pool.slice(0, exam.questionCount || pool.length);
+      activeExamTitle = exam.title;
+      beginQuizSession((exam.durationMin || 60) * 60);
+    }
+
+    function startReviewExam() {
+      const folder = folders.find(f => f.id === selectedFolderId);
+      if (!folder) return;
+      const wrongSet = getSavedSet(WRONG_STORAGE_KEY);
+      const starSet = getSavedSet(STAR_STORAGE_KEY);
+      const uniqueMap = new Map();
+      (folder.exams || []).forEach(e => {
+        (e.questions || []).forEach(q => {
+          const k = getQKey(q);
+          if (wrongSet.has(k) || starSet.has(k)) uniqueMap.set(k, q);
+        });
+      });
+      activeQuestions = [...uniqueMap.values()];
+      if (!activeQuestions.length) return;
+      currentMode = document.getElementById('modeSelect').value;
+      activeExamTitle = 'Đề tổng hợp câu sai & đánh dấu sao';
+      beginQuizSession(Math.max(10, activeQuestions.length) * 60);
+    }
+
+    function beginQuizSession(seconds) {
+      currentQIdx = 0;
       userAnswers = {};
-      remainingSec = (exam.durationMin || 30) * 60;
+      isSubmitted = false;
+      remainingSec = seconds;
 
       document.getElementById('examsView').style.display = 'none';
       document.getElementById('quizView').style.display = 'block';
-      document.getElementById('activeExamTitle').textContent = `${folder.name} — ${exam.title}`;
-      document.getElementById('resultBox').innerHTML = '';
-      renderQuiz();
+      document.getElementById('timerBox').style.display = 'block';
+      document.getElementById('activeExamLabel').textContent = activeExamTitle;
+      document.getElementById('resultSummary').innerHTML = '';
+      document.getElementById('submitBtn').style.display = 'inline-flex';
 
+      updateTimerDisplay();
       clearInterval(timerInterval);
       timerInterval = setInterval(() => {
         remainingSec--;
-        const m = String(Math.floor(Math.max(0, remainingSec) / 60)).padStart(2, '0');
-        const s = String(Math.max(0, remainingSec) % 60).padStart(2, '0');
-        document.getElementById('timerBox').textContent = `${m}:${s}`;
-        if (remainingSec <= 0) { clearInterval(timerInterval); submitExam(); }
+        updateTimerDisplay();
+        if (remainingSec <= 0) {
+          clearInterval(timerInterval);
+          submitExam();
+        }
       }, 1000);
+
+      renderCurrentQuestion();
+      renderProgressGrid();
     }
 
-    function pickAnswer(qIdx, ansIdx) { userAnswers[qIdx] = ansIdx; renderQuiz(); }
+    function updateTimerDisplay() {
+      const safe = Math.max(0, remainingSec);
+      const m = String(Math.floor(safe / 60)).padStart(2, '0');
+      const s = String(safe % 60).padStart(2, '0');
+      document.getElementById('timerBox').textContent = `${m}:${s}`;
+    }
 
-    function renderQuiz() {
-      document.getElementById('questionsContainer').innerHTML = activeQuestions.map((q, i) => {
-        const opts = q.type === 'tf' ? ['Đúng', 'Sai'] : (q.options || []);
-        const picked = userAnswers[i];
+    function renderCurrentQuestion() {
+      const q = activeQuestions[currentQIdx];
+      if (!q) return;
+      document.getElementById('qCounter').textContent = `Câu ${currentQIdx + 1} / ${activeQuestions.length}`;
+      document.getElementById('qText').textContent = q.text || '';
+
+      const starSet = getSavedSet(STAR_STORAGE_KEY);
+      const isStar = starSet.has(getQKey(q));
+      const starBtn = document.getElementById('starBtn');
+      starBtn.textContent = isStar ? '★ Đã đánh dấu' : '☆ Đánh dấu';
+      starBtn.classList.toggle('active', isStar);
+
+      const opts = q.type === 'tf' ? ['Đúng', 'Sai'] : (q.options || []);
+      const letters = ['A', 'B', 'C', 'D'];
+      const picked = userAnswers[currentQIdx];
+      const reveal = isSubmitted || (currentMode === 'study' && picked !== undefined);
+
+      document.getElementById('optList').innerHTML = opts.map((opt, idx) => {
+        let cls = 'opt-card';
+        if (reveal) {
+          if (idx === q.answer) cls += ' correct';
+          else if (idx === picked) cls += ' wrong';
+        } else if (idx === picked) {
+          cls += ' selected';
+        }
         return `
-          <div class="card" style="margin-bottom:12px;">
-            <strong>Câu ${i + 1}:</strong> ${q.text || ''}
-            ${opts.map((opt, idx) => {
-              let cls = 'opt-btn';
-              if (currentMode === 'study' && picked !== undefined) {
-                if (idx === q.answer) cls += ' correct';
-                else if (idx === picked) cls += ' wrong';
-              }
-              return `<button class="${cls}" onclick="pickAnswer(${i},${idx})">${opt}</button>`;
-            }).join('')}
-            ${currentMode === 'study' && picked !== undefined ? `<div class="muted" style="margin-top:8px;">Giải thích: ${q.explanation || 'Chưa có.'}</div>` : ''}
-          </div>
+          <button class="${cls}" onclick="pickAnswer(${idx})">
+            <span class="opt-badge">${letters[idx] || idx + 1}</span>
+            <span>${opt}</span>
+          </button>
         `;
+      }).join('');
+
+      const expBox = document.getElementById('explainBox');
+      if (reveal) {
+        expBox.style.display = 'block';
+        expBox.innerHTML = `<strong>Đáp án đúng: ${letters[q.answer] || (q.answer + 1)}</strong><br/>${q.explanation || 'Chưa có giải thích.'}`;
+      } else {
+        expBox.style.display = 'none';
+      }
+
+      document.getElementById('prevBtn').disabled = currentQIdx === 0;
+      document.getElementById('nextBtn').disabled = currentQIdx === activeQuestions.length - 1;
+    }
+
+    function renderProgressGrid() {
+      const answeredCount = Object.keys(userAnswers).length;
+      document.getElementById('progressSub').textContent = `${answeredCount}/${activeQuestions.length} đã trả lời`;
+      const starSet = getSavedSet(STAR_STORAGE_KEY);
+
+      document.getElementById('numGrid').innerHTML = activeQuestions.map((q, i) => {
+        let cls = 'num-btn';
+        if (i === currentQIdx) cls += ' current';
+        if (isSubmitted) {
+          cls += userAnswers[i] === q.answer ? ' res-correct' : ' res-wrong';
+        } else if (userAnswers[i] !== undefined) {
+          cls += ' answered';
+        }
+        if (starSet.has(getQKey(q))) cls += ' starred';
+        return `<button class="${cls}" onclick="jumpToQuestion(${i})">${i + 1}</button>`;
       }).join('');
     }
 
+    function pickAnswer(idx) {
+      if (isSubmitted) return;
+      userAnswers[currentQIdx] = idx;
+      renderCurrentQuestion();
+      renderProgressGrid();
+    }
+
+    function toggleStarCurrent() {
+      const q = activeQuestions[currentQIdx];
+      if (!q) return;
+      const starSet = getSavedSet(STAR_STORAGE_KEY);
+      const k = getQKey(q);
+      if (starSet.has(k)) starSet.delete(k);
+      else starSet.add(k);
+      saveSet(STAR_STORAGE_KEY, starSet);
+      renderCurrentQuestion();
+      renderProgressGrid();
+    }
+
+    function jumpToQuestion(i) {
+      currentQIdx = i;
+      renderCurrentQuestion();
+      renderProgressGrid();
+    }
+    function prevQuestion() { if (currentQIdx > 0) jumpToQuestion(currentQIdx - 1); }
+    function nextQuestion() { if (currentQIdx < activeQuestions.length - 1) jumpToQuestion(currentQIdx + 1); }
+
     function submitExam() {
+      if (isSubmitted) return;
       clearInterval(timerInterval);
+      isSubmitted = true;
+
       let correct = 0;
-      activeQuestions.forEach((q, i) => { if (userAnswers[i] === q.answer) correct++; });
-      document.getElementById('resultBox').innerHTML = `<div class="card" style="background:#eff6ff;"><strong>Kết quả: ${correct}/${activeQuestions.length} câu đúng</strong></div>`;
+      const wrongSet = getSavedSet(WRONG_STORAGE_KEY);
+      activeQuestions.forEach((q, i) => {
+        const k = getQKey(q);
+        if (userAnswers[i] === q.answer) {
+          correct++;
+          wrongSet.delete(k);
+        } else {
+          wrongSet.add(k);
+        }
+      });
+      saveSet(WRONG_STORAGE_KEY, wrongSet);
+
+      const score = activeQuestions.length ? ((correct / activeQuestions.length) * 10).toFixed(2) : '0.00';
+      document.getElementById('submitBtn').style.display = 'none';
+      document.getElementById('resultSummary').innerHTML = `
+        <div style="background:var(--primary-light);border:1px solid #b6dbd3;border-radius:12px;padding:14px;text-align:center;">
+          <div style="font-size:24px;font-weight:800;color:var(--primary);">${score} điểm</div>
+          <div style="font-size:13.5px;color:var(--text);margin-top:4px;">Đúng ${correct}/${activeQuestions.length} câu</div>
+        </div>
+      `;
+      renderCurrentQuestion();
+      renderProgressGrid();
+    }
+
+    function backToFolders() {
+      clearInterval(timerInterval);
+      document.getElementById('headerTitle').textContent = 'Phòng thi Vi mô';
+      document.getElementById('examsView').style.display = 'none';
+      document.getElementById('quizView').style.display = 'none';
+      document.getElementById('foldersView').style.display = 'block';
+      document.getElementById('timerBox').style.display = 'none';
+    }
+    function backToExams() {
+      clearInterval(timerInterval);
+      document.getElementById('quizView').style.display = 'none';
+      document.getElementById('examsView').style.display = 'block';
+      document.getElementById('timerBox').style.display = 'none';
+      renderExams();
+    }
+    function goHome() {
+      if (document.getElementById('quizView').style.display === 'block') return;
+      backToFolders();
     }
 
     loadCloudBank();
