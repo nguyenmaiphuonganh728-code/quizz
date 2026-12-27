@@ -276,6 +276,23 @@
       saveState();
       renderQuestions();
     }
+    function dedupeCurrentExam() {
+      const ex = getExam();
+      const before = (ex.questions || []).length;
+      const seen = new Set();
+
+      ex.questions = (ex.questions || []).filter(q => {
+        const key = (q.text || '').replace(/\s+/g, ' ').trim().toLowerCase();
+        if (!key || seen.has(key)) return false;
+        seen.add(key);
+        return true;
+    });
+
+      const removed = before - ex.questions.length;
+      saveState();
+      render();
+      alert(removed > 0 ? `Đã lọc ${removed} câu trùng trong ${ex.title}.` : 'Không có câu trùng.');
+}
 
     async function parsePDFs(e) {
       const files = Array.from(e.target.files || []);
