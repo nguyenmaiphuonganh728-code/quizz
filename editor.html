@@ -88,6 +88,8 @@
       <div class="row">
         <input type="file" accept="application/pdf" multiple onchange="parsePDFs(event)" />
         <button class="secondary" onclick="addQuestion()">+ Thêm câu hỏi</button>
+        <button class="secondary" onclick="dedupeCurrentExam()">Lọc trùng</button>
+
         <span class="muted" id="pdfStatus">Nạp PDF để tách câu vào đề hiện tại.</span>
       </div>
       <div id="questionsList"></div>
