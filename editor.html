@@ -7,7 +7,14 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    :root { --primary: #1d4ed8; --bg: #f8fafc; --card: #fff; --border: #cbd5e1; }
+    :root {
+      --primary: #1d4ed8;
+      --bg: #f8fafc;
+      --card: #fff;
+      --border: #cbd5e1;
+      --ok-bg: #dcfce7;
+      --ok-border: #16a34a;
+    }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body { margin: 0; background: var(--bg); color: #0f172a; }
     header {
@@ -29,6 +36,11 @@
     button.secondary { background: #475569; }
     button.danger { background: #dc2626; }
     .q-item { border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-top: 12px; background: #fff; }
+    .opt-row { display: flex; align-items: center; gap: 8px; flex: 1 1 240px; }
+    .opt-badge { width: 28px; height: 28px; border-radius: 7px; background: #eef2ff; color: var(--primary); font-weight: 700; display: grid; place-items: center; flex-shrink: 0; }
+    .opt-row input { flex: 1; }
+    .opt-row.is-answer input { background: var(--ok-bg); border-color: var(--ok-border); font-weight: 600; }
+    .opt-row.is-answer .opt-badge { background: var(--ok-border); color: #fff; }
     .muted { color: #64748b; font-size: 13px; }
     a.link-btn { color: #fff; text-decoration: underline; font-size: 14px; }
   </style>
@@ -89,7 +101,6 @@
         <input type="file" accept="application/pdf" multiple onchange="parsePDFs(event)" />
         <button class="secondary" onclick="addQuestion()">+ Thêm câu hỏi</button>
         <button class="secondary" onclick="dedupeCurrentExam()">Lọc trùng</button>
-
         <span class="muted" id="pdfStatus">Nạp PDF để tách câu vào đề hiện tại.</span>
       </div>
       <div id="questionsList"></div>
@@ -278,6 +289,7 @@
       saveState();
       renderQuestions();
     }
+
     function dedupeCurrentExam() {
       const ex = getExam();
       const before = (ex.questions || []).length;
@@ -288,29 +300,30 @@
         if (!key || seen.has(key)) return false;
         seen.add(key);
         return true;
-    });
+      });
 
       const removed = before - ex.questions.length;
       saveState();
       render();
       alert(removed > 0 ? `Đã lọc ${removed} câu trùng trong ${ex.title}.` : 'Không có câu trùng.');
-}
+    }
+
     function splitQuestionAndOptions(rawChunk) {
-  const clean = rawChunk.replace(/\s+/g, ' ').trim();
-  const cutAnswerTail = clean.replace(/\s*(?:Đáp án|Lời giải|Giải thích)\s*[:\-].*$/i, '').trim();
+      const clean = rawChunk.replace(/\s+/g, ' ').trim();
+      const cutAnswerTail = clean.replace(/\s*(?:Đáp án|Lời giải|Giải thích)\s*[:\-].*$/i, '').trim();
 
-  const match = cutAnswerTail.match(
-    /^(.*?)\s+(?:a|A)[.):\-]\s*(.*?)\s+(?:b|B)[.):\-]\s*(.*?)\s+(?:c|C)[.):\-]\s*(.*?)\s+(?:d|D)[.):\-]\s*(.*)$/
-  );
+      const match = cutAnswerTail.match(
+        /^(.*?)\s+(?:a|A)[.):\-]\s*(.*?)\s+(?:b|B)[.):\-]\s*(.*?)\s+(?:c|C)[.):\-]\s*(.*?)\s+(?:d|D)[.):\-]\s*(.*)$/
+      );
 
-  if (!match) {
-    return { text: cutAnswerTail.slice(0, 600), options: ['', '', '', ''] };
-  }
-  return {
-    text: match[1].trim(),
-    options: [match[2].trim(), match[3].trim(), match[4].trim(), match[5].trim()]
-  };
-}
+      if (!match) {
+        return { text: cutAnswerTail.slice(0, 600), options: ['', '', '', ''] };
+      }
+      return {
+        text: match[1].trim(),
+        options: [match[2].trim(), match[3].trim(), match[4].trim(), match[5].trim()]
+      };
+    }
 
     async function parsePDFs(e) {
       const files = Array.from(e.target.files || []);
@@ -337,10 +350,14 @@
             options: parsed.options,
             answer: 0,
             explanation: `Từ ${file.name}`
-  });
-  added++;
-}
-
+          });
+          added++;
+        }
+      }
+      status.textContent = `Đã thêm ${added} câu vào ${getExam().title}.`;
+      render();
+      e.target.value = '';
+    }
 
     function render() {
       syncSelection();
@@ -375,41 +392,52 @@
         wrap.innerHTML = `<p class="muted" style="margin-top:12px;">Chưa có câu hỏi trong ${ex.title}.</p>`;
         return;
       }
-      wrap.innerHTML = ex.questions.map((q, i) => `
-        <div class="q-item">
-          <div class="row" style="justify-content:space-between;">
-            <strong>Câu ${i + 1}</strong>
-            <select onchange="updateQuestion('${q.id}','type',this.value);renderQuestions();">
-              <option value="mcq" ${q.type === 'mcq' ? 'selected' : ''}>Trắc nghiệm 4 đáp án</option>
-              <option value="tf" ${q.type === 'tf' ? 'selected' : ''}>Đúng / Sai</option>
-            </select>
-            <button class="danger" onclick="deleteQuestion('${q.id}')">Xóa</button>
+      const letters = ['A', 'B', 'C', 'D'];
+      wrap.innerHTML = ex.questions.map((q, i) => {
+        const ans = Number(q.answer) || 0;
+        return `
+          <div class="q-item">
+            <div class="row" style="justify-content:space-between;">
+              <strong>Câu ${i + 1}</strong>
+              <div class="row">
+                <select onchange="updateQuestion('${q.id}','type',this.value);renderQuestions();">
+                  <option value="mcq" ${q.type === 'mcq' ? 'selected' : ''}>Trắc nghiệm 4 đáp án</option>
+                  <option value="tf" ${q.type === 'tf' ? 'selected' : ''}>Đúng / Sai</option>
+                </select>
+                <button class="danger" onclick="deleteQuestion('${q.id}')">Xóa</button>
+              </div>
+            </div>
+            <textarea style="margin-top:8px;" oninput="updateQuestion('${q.id}','text',this.value)">${q.text || ''}</textarea>
+            ${q.type === 'mcq' ? `
+              <div class="row" style="margin-top:8px;">
+                ${[0,1,2,3].map(idx => `
+                  <div class="opt-row ${ans === idx ? 'is-answer' : ''}">
+                    <span class="opt-badge">${letters[idx]}</span>
+                    <input value="${(q.options?.[idx] || '').replace(/"/g, '&quot;')}" oninput="updateOption('${q.id}',${idx},this.value)" placeholder="Đáp án ${letters[idx]}" />
+                  </div>
+                `).join('')}
+              </div>
+              <div class="row" style="margin-top:8px;">
+                <label class="muted">Đáp án đúng:
+                  <select onchange="updateQuestion('${q.id}','answer',Number(this.value));renderQuestions();">
+                    ${[0,1,2,3].map(idx => `<option value="${idx}" ${ans === idx ? 'selected' : ''}>${letters[idx]}</option>`).join('')}
+                  </select>
+                </label>
+              </div>
+            ` : `
+              <div class="row" style="margin-top:8px;">
+                <label class="muted">Đáp án đúng:
+                  <select onchange="updateQuestion('${q.id}','answer',Number(this.value));renderQuestions();">
+                    <option value="0" ${ans === 0 ? 'selected' : ''}>Đúng</option>
+                    <option value="1" ${ans === 1 ? 'selected' : ''}>Sai</option>
+                  </select>
+                </label>
+              </div>
+            `}
+            <input style="width:100%;margin-top:8px;" value="${(q.explanation || '').replace(/"/g, '&quot;')}" oninput="updateQuestion('${q.id}','explanation',this.value)" placeholder="Giải thích" />
           </div>
-          <textarea style="margin-top:8px;" oninput="updateQuestion('${q.id}','text',this.value)">${q.text || ''}</textarea>
-          ${q.type === 'mcq' ? `
-            <div class="row" style="margin-top:8px;">
-              ${[0,1,2,3].map(idx => `<input style="flex:1 1 200px;" value="${q.options?.[idx] || ''}" oninput="updateOption('${q.id}',${idx},this.value)" placeholder="Đáp án ${['A','B','C','D'][idx]}" />`).join('')}
-            </div>
-            <div class="row" style="margin-top:8px;">
-              <label class="muted">Đáp án đúng:
-                <select onchange="updateQuestion('${q.id}','answer',Number(this.value))">
-                  ${[0,1,2,3].map(idx => `<option value="${idx}" ${q.answer === idx ? 'selected' : ''}>${['A','B','C','D'][idx]}</option>`).join('')}
-                </select>
-              </label>
-            </div>
-          ` : `
-            <div class="row" style="margin-top:8px;">
-              <label class="muted">Đáp án đúng:
-                <select onchange="updateQuestion('${q.id}','answer',Number(this.value))">
-                  <option value="0" ${q.answer === 0 ? 'selected' : ''}>Đúng</option>
-                  <option value="1" ${q.answer === 1 ? 'selected' : ''}>Sai</option>
-                </select>
-              </label>
-            </div>
-          `}
-          <input style="width:100%;margin-top:8px;" value="${q.explanation || ''}" oninput="updateQuestion('${q.id}','explanation',this.value)" placeholder="Giải thích" />
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
 
     loadFromCloud();
